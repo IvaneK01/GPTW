@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great People Manager — Auto-évaluation · CADIH 2026</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1A1A2E;--red:#CC1F1F;--gold:#C8A96E;--bg:#F8F8F8;--surface:#FFFFFF;--border:#E0E0E0;--text:#1A1A1A;--muted:#666666;--light:#F2F2F2;--radius:10px;--radius-sm:7px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:640px;margin:0 auto;padding:1rem}
+.header{background:var(--navy);color:#fff;padding:1.25rem 1.5rem;border-radius:var(--radius);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:18px;font-weight:700;margin-bottom:2px}
+.header p{font-size:12px;opacity:0.7}
+.header-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;margin-left:12px;flex-shrink:0}
+.nav{display:flex;gap:6px;margin-bottom:1rem;background:#fff;border-radius:var(--radius);padding:4px;border:1px solid var(--border)}
+.nav-btn{flex:1;padding:8px 0;border:none;border-radius:var(--radius-sm);background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.nav-btn.active{background:var(--navy);color:#fff;font-weight:600}
+.screen{display:none}.screen.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;margin-bottom:0.75rem}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:0.75rem;display:flex;align-items:center;gap:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.req{color:var(--red)}
+.opt-tag{font-size:10px;color:#AAA;font-weight:400;margin-left:3px}
+.field input{padding:8px 11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#FAFAFA;color:var(--text);font-size:14px;font-family:inherit;transition:border-color 0.15s}
+.field input:focus{outline:none;border-color:var(--navy);background:#fff}
+.field input.err-input{border-color:var(--red)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err-msg{font-size:11px;color:var(--red);margin-top:2px;display:none}
+.err-msg.show{display:block}
+.privacy-note{font-size:11px;color:#AAA;margin-top:6px;display:flex;align-items:center;gap:4px}
+.wheel-wrap{display:flex;justify-content:center;padding:0.5rem}
+canvas{display:block}
+.practice-list{display:flex;flex-direction:column;gap:6px;margin:0.75rem 0}
+.p-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#FAFAFA;transition:all 0.15s}
+.p-item.scored{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+.p-name{flex:1}
+.p-en{font-size:13px;font-weight:700;color:var(--text)}
+.p-fr{font-size:11px;color:var(--muted)}
+.p-dots{display:flex;gap:3px}
+.dot{width:26px;height:26px;border-radius:50%;border:1.5px solid #DDD;background:#fff;cursor:pointer;font-size:10px;font-weight:700;color:#AAA;display:flex;align-items:center;justify-content:center;transition:all 0.12s;user-select:none}
+.dot:hover{border-color:#AAA;color:#555}
+.dot.on{color:#fff;border-color:transparent}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border-radius:var(--radius);border:1px solid var(--border);margin:0.75rem 0}
+.total-num{font-size:26px;font-weight:700;color:var(--navy)}
+.total-label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.level-pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px}
+.submit-btn{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:0.5rem;transition:opacity 0.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit-btn:hover{opacity:0.88}
+.submit-btn:disabled{opacity:0.35;cursor:not-allowed}
+.results-section{margin-top:1rem}
+.res-header{background:var(--navy);color:#fff;border-radius:var(--radius) var(--radius) 0 0;padding:1.1rem 1.25rem}
+.res-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.res-sub{font-size:12px;opacity:0.7}
+.res-body{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:1rem;margin-bottom:1rem}
+.prio-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:0.75rem;overflow:hidden}
+.prio-card:last-child{margin-bottom:0}
+.prio-head{padding:10px 14px;display:flex;align-items:center;gap:10px}
+.prio-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prio-en{font-size:14px;font-weight:700;color:var(--text)}
+.prio-fr{font-size:11px;color:var(--muted)}
+.prio-score{margin-left:auto;font-size:15px;font-weight:700}
+.prio-body{padding:12px 14px;border-top:1px solid var(--border);background:#FAFAFA}
+.comment-text{font-size:13px;color:var(--text);line-height:1.7;margin-bottom:12px;font-style:italic;padding:10px 12px;background:#fff;border-radius:var(--radius-sm);border-left:3px solid #DDD}
+.reco-title{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.reco-item{font-size:12px;color:var(--text);line-height:1.65;margin-bottom:8px;padding:8px 10px 8px 14px;background:#fff;border-radius:var(--radius-sm);border:1px solid var(--border);border-left:3px solid #DDD}
+.reco-item:last-child{margin-bottom:0}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.metric{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:0.875rem;text-align:center}
+.metric-val{font-size:24px;font-weight:700;color:var(--navy)}
+.metric-label{font-size:11px;color:var(--muted);margin-top:2px}
+.section-head{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:0.75rem}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:11px;color:var(--muted);width:115px;flex-shrink:0;line-height:1.3}
+.bar-wrap{flex:1;background:var(--light);border-radius:99px;height:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.4s}
+.bar-val{font-size:12px;font-weight:700;color:var(--text);min-width:28px;text-align:right}
+.r-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.r-item:last-child{border-bottom:none;padding-bottom:0}
+.r-name{font-weight:700;font-size:13px}
+.r-meta{font-size:11px;color:var(--muted);margin:2px 0}
+.r-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px}
+.empty{text-align:center;padding:2rem;color:var(--muted);font-size:13px}
+.footer{text-align:center;padding:1.5rem 0 1rem;font-size:11px;color:#AAA;line-height:1.7}
+@media(max-width:480px){.field-row{grid-template-columns:1fr}.metrics-grid{grid-template-columns:1fr 1fr}.header{flex-direction:column;align-items:flex-start;gap:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div>
+      <h1>Great People Manager</h1>
+      <p>Auto-évaluation · Les 9 Pratiques · CADIH 2026</p>
+    </div>
+    <div class="header-badge">A+ Coaching · GPTW</div>
+  </div>
+
+  <!-- ÉCRAN ÉVALUATION -->
+  <div id="s-assess" class="screen active">
+
+    <div class="card" id="id-block">
+      <div class="card-title"><i class="ti ti-user"></i> Vos informations</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nom et prénom <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="Ex : Awa Diallo">
+          <div class="err-msg" id="e-name">Champ obligatoire</div>
+        </div>
+        <div class="field">
+          <label>Fonction <span class="req">*</span></label>
+          <input type="text" id="f-role" placeholder="Ex : DRH">
+          <div class="err-msg" id="e-role">Champ obligatoire</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email <span class="req">*</span></label>
+        <input type="email" id="f-email" placeholder="Ex : awa.diallo@entreprise.com">
+        <div class="err-msg" id="e-email">Adresse email valide obligatoire</div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Pays <span class="opt-tag">(optionnel)</span></label>
+          <input type="text" id="f-country" placeholder="Ex : Sénégal">
+        </div>
+        <div class="field">
+          <label>Organisation <span class="opt-tag">(optionnel)</span></label>
+          <input type="text" id="f-org" placeholder="Ex : Orange CI">
+        </div>
+      </div>
+      <div class="privacy-note"><i class="ti ti-lock" style="font-size:13px"></i> Données utilisées uniquement dans le cadre de la masterclass GPM — CADIH 2026.</div>
+    </div>
+
+    <div class="card wheel-wrap">
+      <canvas id="wheel" width="300" height="300"></canvas>
+    </div>
+
+    <div class="practice-list" id="plist"></div>
+
+    <div class="total-row">
+      <div>
+        <div class="total-label">Score total</div>
+        <div class="total-num"><span id="total-val">0</span><span style="font-size:15px;color:var(--muted);font-weight:400">/45</span></div>
+      </div>
+      <span class="level-pill" id="level-pill" style="background:#F2F2F2;color:#888">—</span>
+    </div>
+
+    <div id="results-block" style="display:none" class="results-section">
+      <div class="res-header">
+        <div class="res-title" id="res-title"></div>
+        <div class="res-sub" id="res-sub"></div>
+      </div>
+      <div class="res-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:0.75rem">Vos 2 pratiques prioritaires — commentaires et recommandations personnalisés</div>
+        <div id="prio-cards"></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submit()" disabled>
+      <i class="ti ti-send"></i> Voir mes résultats
+    </button>
+    <div id="email-status" style="font-size:11px;text-align:center;margin-top:8px;color:var(--muted)"></div>
+
+  </div>
+
+  <div class="footer">
+    Great People Manager · Inspiré du modèle Trust Index™ · Great Place To Work®<br>
+    Adaptation africaine — Adama Gorou · A+ Coaching · CADIH 2026, Noom Hôtel, Abidjan
+  </div>
+
+</div>
+<script>
+const PR=[
+  {en:"Listening",fr:"Écouter"},
+  {en:"Speaking",fr:"Communiquer"},
+  {en:"Thanking",fr:"Remercier"},
+  {en:"Developing",fr:"Faire progresser"},
+  {en:"Caring",fr:"Prendre soin"},
+  {en:"Sharing",fr:"Partager"},
+  {en:"Celebrating",fr:"Célébrer"},
+  {en:"Inspiring",fr:"Donner du sens"},
+  {en:"Hiring & Welc.",fr:"Recruter & Accueillir"}
+];
+const COLS=["#CC1F1F","#CC4400","#CC6600","#997700","#669900","#1A7A2A","#1A9A6A","#1A7A9A","#185FA5"];
+const C=[
+  {l:"L'écoute est la fondation de toute relation managériale. Dans nos contextes africains, la posture d'autorité peut créer une distance qui empêche l'information de remonter. Votre premier défi : créer un espace où votre équipe ose vous parler vraiment.",m:"Vous êtes conscient(e) de l'importance de l'écoute, mais elle n'est pas encore systématique. L'étape suivante : transformer ces moments d'écoute en rituel — un one-to-one régulier, une question ouverte en début de réunion.",h:"L'écoute est l'une de vos forces managériales. Votre équipe se sent entendue — c'est un levier puissant de confiance et d'engagement. Continuez à modéliser cette pratique pour ceux qui vous entourent.",r:["Instaurez un one-to-one individuel de 20 minutes par mois avec chaque membre de votre équipe. Pas pour parler de projets, mais pour écouter. Posez une seule question d'entrée : \"Comment tu vas vraiment ?\" et laissez la conversation aller là où elle doit aller.","Avant votre prochaine réunion d'équipe, décidez que vous n'interviendrez pas pendant les 10 premières minutes. Laissez les autres parler. Notez ce qui émerge quand vous vous retenez de répondre immédiatement.","Adoptez la règle des 3 secondes : après qu'un collaborateur a fini de parler, attendez 3 secondes avant de répondre. Ce silence intentionnel signale que vous avez vraiment entendu, et souvent la personne ajoute l'essentiel dans ces 3 secondes."]},
+  {l:"La communication managériale ne se résume pas aux réunions formelles. Dans beaucoup d'organisations africaines, l'information reste concentrée au sommet. Votre premier défi : s'assurer que chaque membre de votre équipe comprend non seulement ce qu'on attend de lui, mais pourquoi son travail compte.",m:"Vous communiquez, mais pas encore avec la régularité et la clarté qui créent la confiance. L'étape suivante : établir un rythme de communication prévisible — un point hebdomadaire, un message de contexte avant chaque décision importante.",h:"Votre équipe sait où elle va et pourquoi. Cette clarté est rare et précieuse. Elle réduit les malentendus, accélère l'exécution et renforce la confiance. Continuez à faire le lien explicite entre la stratégie et le quotidien de chacun.",r:["Chaque lundi matin, envoyez un message court à votre équipe — trois lignes maximum — avec la priorité de la semaine et pourquoi elle compte pour l'organisation. Ce rituel crée un fil conducteur entre la stratégie et le quotidien.","Avant chaque décision importante, prenez 2 minutes pour expliquer le contexte à votre équipe avant d'annoncer la décision elle-même. Les gens acceptent mieux ce qu'ils comprennent que ce qu'on leur impose.","Terminez vos réunions par une question systématique : \"Est-ce que tout le monde a compris ce qu'on attend de lui cette semaine ?\" Cette vérification simple évite les malentendus qui coûtent des jours de travail."]},
+  {l:"La reconnaissance n'est pas un avantage — c'est un outil de management. Dans nos contextes, on hésite souvent à féliciter, par pudeur ou parce qu'on considère que faire son travail va de soi. Pourtant un simple merci sincère et spécifique peut transformer durablement l'engagement d'un collaborateur.",m:"Vous reconnaissez les efforts, mais de façon irrégulière. La reconnaissance qui compte n'est pas le compliment général — c'est celle qui nomme précisément ce que la personne a fait et ce que ça a changé. Rendez cela plus fréquent et plus spécifique.",h:"Vous avez compris que la reconnaissance est un levier puissant de rétention et d'engagement. Votre équipe se sent valorisée. Cette culture de gratitude que vous instaurez a un effet multiplicateur sur la performance collective.",r:["Chaque vendredi, identifiez une personne de votre équipe qui a fourni un effort remarquable cette semaine et remerciez-la de façon spécifique — en nommant précisément ce qu'elle a fait et ce que ça a changé. Pas un email collectif, un message personnel.","Créez un rituel d'ouverture en réunion d'équipe : les deux premières minutes sont consacrées à une reconnaissance. Qui a bien travaillé cette semaine, et pourquoi ? Laissez les membres de l'équipe se reconnaître mutuellement.","La prochaine fois qu'un collaborateur vous remet un travail de qualité, dites : \"J'ai remarqué que tu as fait ceci — ça a eu cet impact — merci.\" Cette structure en trois temps transforme un compliment vague en reconnaissance qui compte."]},
+  {l:"Investir dans la croissance de vos collaborateurs, c'est investir dans la performance durable de votre équipe. La formation n'est pas un coût réservé aux cadres supérieurs — c'est une responsabilité managériale quotidienne. Commencez par une question simple à chaque membre de votre équipe : où veux-tu aller ?",m:"Vous accompagnez le développement de votre équipe, mais sans plan structuré. L'étape suivante : avoir pour chaque collaborateur une conversation dédiée à son évolution, même informelle, au moins une fois par trimestre.",h:"Faire grandir les autres est l'une de vos marques managériales. Vos collaborateurs progressent parce que vous investissez en eux comme personnes, pas seulement comme exécutants. C'est ce qui définit un Great People Manager.",r:["Cette semaine, demandez à chaque membre de votre équipe une seule question : \"Qu'est-ce que tu aimerais apprendre ou mieux maîtriser dans les six prochains mois ?\" Notez les réponses. C'est la base de votre plan de développement informel.","Lors de votre prochain one-to-one, proposez à votre collaborateur de lui confier une responsabilité nouvelle — même petite — qu'il n'a jamais eue. La croissance se construit dans l'action, pas uniquement dans les formations.","Partagez avec votre équipe un article, un podcast ou une réflexion une fois par semaine. Ce geste installe une culture d'apprentissage continu et montre que vous vous développez vous aussi."]},
+  {l:"En Afrique, la frontière entre vie professionnelle et vie personnelle est souvent poreuse. Un collaborateur qui traverse une difficulté personnelle ne laisse pas ses préoccupations à la porte du bureau. Le manager qui ignore cette réalité perd progressivement la confiance de son équipe. Commencez par vous intéresser sincèrement à ce que vivent vos collaborateurs au-delà du travail.",m:"Vous êtes attentif(ve) au bien-être de votre équipe, mais de façon réactive — quand les problèmes sont visibles. L'étape suivante : créer des moments réguliers où vous prenez le pouls de chacun, avant que les difficultés s'accumulent.",h:"GPTW appelle le Caring l'arme secrète des meilleurs managers — et vous en êtes la preuve. Votre équipe sait qu'elle peut compter sur vous. Ce lien de confiance est ce qui fait tenir les équipes dans les moments difficiles.",r:["Cette semaine, prenez 5 minutes avant votre réunion d'équipe pour demander comment chacun va — sincèrement. Un regard, un sourire, une question directe : \"Comment tu tiens ?\" Ces moments courts créent une présence managériale qui rassure.","Si un collaborateur traverse une période difficile, ne faites pas comme si vous ne saviez pas. Un message simple suffit : \"Je sais que c'est compliqué en ce moment. Dis-moi comment je peux t'aider.\" Ce geste crée une loyauté qui dure.","Une fois par mois, posez cette question à votre équipe : \"Qu'est-ce qui vous épuise en ce moment dans votre travail ?\" Pas pour tout résoudre, mais pour montrer que vous êtes attentif(ve) aux signaux faibles avant qu'ils deviennent des crises."]},
+  {l:"Le partage est une valeur profondément africaine dans la vie communautaire, mais elle disparaît souvent dans les organisations. Accès inégal aux opportunités, information concentrée entre initiés, avantages réservés à quelques-uns — ces déséquilibres créent des frustrations silencieuses. Votre premier défi : identifier qui est exclu du cercle et pourquoi.",m:"Vous partagez l'information et les opportunités, mais pas encore de façon systématique. Certains membres de votre équipe ont probablement moins d'accès que d'autres sans que vous en soyez pleinement conscient(e). Un regard attentif sur l'équité d'accès s'impose.",h:"Vous avez ramené la valeur africaine du partage dans votre management. Chacun dans votre équipe a accès aux informations, aux opportunités et aux ressources dont il a besoin pour contribuer. Cette équité est un puissant moteur d'engagement.",r:["Faites un audit rapide cette semaine : dans votre équipe, qui a accès aux informations stratégiques, aux opportunités de visibilité et aux ressources ? Y a-t-il des personnes systématiquement en dehors du cercle ?","La prochaine fois que vous êtes invité(e) à une réunion importante, demandez-vous : est-ce qu'un membre de mon équipe gagnerait à y être exposé à ma place ou avec moi ? Partager les opportunités de visibilité est l'un des gestes les plus puissants d'un manager développeur.","Instaurez une réunion mensuelle où vous transmettez à votre équipe ce que vous savez sur la direction stratégique de l'organisation. Ce que vous considérez comme banal peut être crucial pour quelqu'un d'autre."]},
+  {l:"Les Africains savent célébrer dans la vie — les fêtes, les rites de passage, les moments collectifs font partie de notre culture profonde. Mais cette capacité naturelle s'arrête souvent à la porte des organisations. Intégrez la célébration dans le rythme de votre équipe. Vous n'avez pas besoin d'attendre le grand objectif annuel pour marquer une victoire.",m:"Vous célébrez les succès, mais principalement les grandes étapes. L'étape suivante : apprendre à célébrer les victoires intermédiaires, même modestes. Ce sont ces moments qui donnent à l'équipe l'énergie de tenir sur la durée.",h:"Votre équipe a des raisons de se souvenir pourquoi elle fait ce qu'elle fait. Vous transformez les victoires individuelles en moments collectifs — et c'est ce qui soude une équipe sur le long terme.",r:["Identifiez cette semaine une victoire récente de votre équipe — même modeste — et créez un moment pour la marquer collectivement. Un message dans le groupe, un café partagé, une mention en réunion suffisent pour commencer.","Créez un mur des victoires — physique ou digital — où votre équipe peut afficher ses réussites au fil des semaines. Ce support visuel rappelle en permanence à l'équipe ce qu'elle est capable d'accomplir.","Avant de clôturer chaque projet, organisez 15 minutes pour répondre ensemble à deux questions : qu'est-ce qu'on a bien fait ? qu'est-ce qu'on a appris ? Ce rituel transforme chaque fin de projet en source d'énergie pour le suivant."]},
+  {l:"Les collaborateurs recrutés uniquement pour exécuter font leur travail sans en ressentir la portée. Dans un continent en pleine transformation comme l'Afrique, le sens est un levier d'engagement extraordinaire. Commencez par raconter l'histoire de votre organisation et montrer le lien entre l'effort de chacun et l'impact collectif.",m:"Vous donnez du sens par moments, notamment dans les grandes décisions. Mais le sens doit irriguer le quotidien, pas seulement les discours de rentrée. L'étape suivante : faire le lien explicitement entre une tâche ordinaire et la mission plus grande de l'organisation, chaque semaine.",h:"Vos collaborateurs savent pourquoi leur travail compte au-delà du salaire. Vous leur donnez envie de contribuer à quelque chose de plus grand qu'eux. C'est la définition même d'un manager qui inspire.",r:["Cette semaine, prenez 5 minutes en réunion pour raconter une histoire — un client satisfait, un impact concret, un témoignage — qui illustre pourquoi ce que fait votre équipe compte vraiment. Les histoires ancrent le sens mieux que les discours.","Lors de votre prochain entretien individuel, posez cette question : \"Si tu devais expliquer à ta famille ce que tu fais ici et pourquoi c'est important, que dirais-tu ?\" La réponse vous dira si le sens a été transmis.","Affichez la mission de votre organisation dans votre espace de travail et référencez-la lors de vos réunions. Ce geste rappelle régulièrement à votre équipe qu'elle contribue à quelque chose de plus grand que les tâches du quotidien."]},
+  {l:"En Afrique, l'hospitalité est sacrée. Pourtant dans beaucoup d'organisations, les nouveaux collaborateurs arrivent sans bureau attitré, sans présentation à l'équipe, sans clarté sur ce qu'on attend d'eux. Ce décalage entre la valeur culturelle de l'accueil et la réalité de l'onboarding coûte cher en engagement. Votre prochain recrutement est une occasion de tout changer.",m:"Vous accueillez vos nouvelles recrues, mais l'intégration reste souvent trop courte ou trop informelle. Un collaborateur bien accueilli pendant ses 90 premiers jours est un collaborateur engagé pour les années qui suivent. Structurez davantage ce parcours.",h:"Vos nouvelles recrues ont le sentiment qu'on les attendait vraiment. Cet accueil intentionnel crée dès le premier jour un lien de confiance et d'appartenance qui se traduit directement en engagement et en rétention.",r:["Avant l'arrivée de votre prochain collaborateur, préparez trois choses : un espace de travail prêt, une présentation à l'équipe planifiée dès le premier jour, et un document qui explique les priorités des 30 premiers jours. Ce niveau de préparation envoie un signal fort : on t'attendait.","Désignez un parrain ou une marraine dans l'équipe pour chaque nouvel arrivant. Cette personne est le point de contact informel pour toutes les questions que le nouveau n'ose pas poser à son manager. Ce geste accélère l'intégration et crée des liens.","À 30 jours d'ancienneté, organisez un échange informel autour d'une seule question : \"Qu'est-ce que tu as découvert ici qui t'a surpris — en bien ou en moins bien ?\" Cette conversation vous donne un retour précieux et montre que son regard compte dès le début."]}
+];
+const scores=new Array(9).fill(0);
+let submitted=false;
+
+function drawWheel(){
+  const cv=document.getElementById('wheel'),ctx=cv.getContext('2d');
+  const W=300,H=300,cx=150,cy=150,maxR=120,cR=28,sa=(2*Math.PI)/9,so=-Math.PI/2;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#F8F8F8';ctx.fillRect(0,0,W,H);
+  const gc='rgba(0,0,0,0.08)',mc='rgba(0,0,0,0.3)';
+  for(let l=1;l<=5;l++){const r=cR+(maxR-cR)*(l/5);ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.strokeStyle=gc;ctx.lineWidth=l===5?1.5:0.8;ctx.stroke();}
+  for(let i=0;i<9;i++){const a=so+i*sa;ctx.beginPath();ctx.moveTo(cx+cR*Math.cos(a),cy+cR*Math.sin(a));ctx.lineTo(cx+(maxR+4)*Math.cos(a),cy+(maxR+4)*Math.sin(a));ctx.strokeStyle=gc;ctx.lineWidth=0.8;ctx.stroke();}
+  for(let i=0;i<9;i++){if(!scores[i])continue;const aS=so+i*sa+0.04,aE=so+(i+1)*sa-0.04,r=cR+(maxR-cR)*(scores[i]/5);ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,aS,aE);ctx.closePath();ctx.fillStyle=COLS[i]+'28';ctx.fill();ctx.beginPath();ctx.arc(cx,cy,r,aS,aE);ctx.strokeStyle=COLS[i];ctx.lineWidth=2.5;ctx.stroke();}
+  for(let i=0;i<9;i++){const a=so+(i+0.5)*sa,lR=maxR+22,lx=cx+lR*Math.cos(a),ly=cy+lR*Math.sin(a);ctx.save();ctx.translate(lx,ly);let rot=a;if(rot>Math.PI/2&&rot<3*Math.PI/2)rot+=Math.PI;ctx.rotate(rot);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=scores[i]>0?COLS[i]:mc;ctx.font='700 9.5px -apple-system,sans-serif';ctx.fillText(PR[i].en,0,-6);ctx.fillStyle=mc;ctx.font='8.5px -apple-system,sans-serif';ctx.fillText(PR[i].fr,0,5);ctx.restore();}
+  ctx.beginPath();ctx.arc(cx,cy,cR,0,2*Math.PI);ctx.fillStyle='#EBEBF0';ctx.fill();ctx.strokeStyle='rgba(26,26,46,0.2)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#1A1A2E';ctx.font='700 7.5px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Great',cx,cy-8);ctx.fillText('People',cx,cy);ctx.fillText('Manager',cx,cy+8);
+}
+
+function renderList(){
+  const el=document.getElementById('plist');el.innerHTML='';
+  PR.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='p-item'+(scores[i]>0?' scored':'');
+    if(scores[i]>0)d.style.borderColor=COLS[i];
+    d.innerHTML=`<div class="p-name"><div class="p-en">${p.en}</div><div class="p-fr">${p.fr}</div></div><div class="p-dots">${[1,2,3,4,5].map(v=>`<div class="dot${scores[i]>=v?' on':''}" style="${scores[i]>=v?'background:'+COLS[i]+';border-color:'+COLS[i]:''}" onclick="setScore(${i},${v})">${v}</div>`).join('')}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function setScore(i,v){
+  if(submitted)return;
+  scores[i]=scores[i]===v?0:v;
+  renderList();drawWheel();updateTotal();
+}
+
+function getComment(i,s){const c=C[i];return s<=2?c.l:s===3?c.m:c.h;}
+function getPrio2(){return[...scores.map((s,i)=>({s,i}))].sort((a,b)=>a.s-b.s).slice(0,2);}
+
+function updateTotal(){
+  const total=scores.reduce((a,b)=>a+b,0);
+  const filled=scores.filter(s=>s>0).length;
+  document.getElementById('total-val').textContent=total;
+  const pill=document.getElementById('level-pill');
+  if(total===0){pill.textContent='—';pill.style.cssText='background:#F2F2F2;color:#888';}
+  else if(total>=36){pill.textContent='Great People Manager ★';pill.style.cssText='background:#EAF3DE;color:#27500A';}
+  else if(total>=27){pill.textContent='En progression';pill.style.cssText='background:#FFF3CD;color:#856404';}
+  else{pill.textContent='Terrain de croissance';pill.style.cssText='background:#FBEAEA;color:#791F1F';}
+  document.getElementById('submit-btn').disabled=filled<9||submitted;
+}
+
+function validate(){
+  let ok=true;
+  const nm=document.getElementById('f-name').value.trim();
+  const ro=document.getElementById('f-role').value.trim();
+  const em=document.getElementById('f-email').value.trim();
+  const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+  document.getElementById('f-name').classList.toggle('err-input',!nm);document.getElementById('e-name').classList.toggle('show',!nm);
+  document.getElementById('f-role').classList.toggle('err-input',!ro);document.getElementById('e-role').classList.toggle('show',!ro);
+  document.getElementById('f-email').classList.toggle('err-input',!emOk);document.getElementById('e-email').classList.toggle('show',!emOk);
+  if(!nm||!ro||!emOk)ok=false;
+  return ok;
+}
+
+function submit(){
+  if(!validate())return;
+  if(scores.filter(s=>s>0).length<9){alert('Merci de noter les 9 pratiques avant de voir vos résultats.');return;}
+  const total=scores.reduce((a,b)=>a+b,0);
+  const level=total>=36?'Great People Manager':total>=27?'En progression':'Terrain de croissance';
+  const p2=getPrio2();
+  const name=document.getElementById('f-name').value.trim();
+  const role=document.getElementById('f-role').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  document.getElementById('res-title').textContent=name+' — '+level;
+  document.getElementById('res-sub').textContent='Score total : '+total+'/45 · Vos 2 pratiques prioritaires ci-dessous';
+  const prioCardsHtml=p2.map(({s,i},rank)=>`
+    <div class="prio-card" style="${rank===0?'margin-bottom:0.75rem':''}">
+      <div class="prio-head" style="background:${COLS[i]}12;border-bottom:1px solid ${COLS[i]}30">
+        <div class="prio-num" style="background:${COLS[i]}">${rank+1}</div>
+        <div><div class="prio-en">${PR[i].en}</div><div class="prio-fr">${PR[i].fr}</div></div>
+        <div class="prio-score" style="color:${COLS[i]}">${s}/5</div>
+      </div>
+      <div class="prio-body">
+        <div class="comment-text" style="border-left-color:${COLS[i]}">${getComment(i,s)}</div>
+        <div class="reco-title"><i class="ti ti-bulb"></i> Recommandations pour progresser dès lundi</div>
+        ${C[i].r.map(r=>`<div class="reco-item" style="border-left-color:${COLS[i]}">${r}</div>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('prio-cards').innerHTML=prioCardsHtml;
+  document.getElementById('results-block').style.display='block';
+  submitted=true;
+  const btn=document.getElementById('submit-btn');
+  btn.innerHTML='<i class="ti ti-circle-check"></i> Résultats enregistrés';
+  btn.disabled=true;
+  document.getElementById('id-block').style.opacity='0.6';
+  document.getElementById('plist').style.opacity='0.6';
+  document.getElementById('results-block').scrollIntoView({behavior:'smooth',block:'start'});
+  sendResultsEmail({name,role,email,total,level,prioCardsHtml});
+}
+
+function buildReportHtml({name,role,total,level,prioCardsHtml}){
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<title>Mes résultats — Great People Manager</title>
+<style>
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F8F8F8;color:#1A1A1A;margin:0;padding:1.5rem}
+.wrap{max-width:600px;margin:0 auto}
+.header{background:#1A1A2E;color:#fff;padding:1.25rem 1.5rem;border-radius:10px;margin-bottom:1rem}
+.header h1{font-size:18px;margin:0 0 4px}
+.header p{font-size:12px;opacity:.7;margin:0}
+.res-header{background:#1A1A2E;color:#fff;border-radius:10px 10px 0 0;padding:1.1rem 1.25rem}
+.res-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.res-sub{font-size:12px;opacity:.7}
+.res-body{border:1px solid #E0E0E0;border-top:none;border-radius:0 0 10px 10px;padding:1rem;margin-bottom:1rem;background:#fff}
+.prio-card{border:1px solid #E0E0E0;border-radius:10px;margin-bottom:0.75rem;overflow:hidden;background:#fff}
+.prio-card:last-child{margin-bottom:0}
+.prio-head{padding:10px 14px;display:flex;align-items:center;gap:10px}
+.prio-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prio-en{font-size:14px;font-weight:700;color:#1A1A1A}
+.prio-fr{font-size:11px;color:#666}
+.prio-score{margin-left:auto;font-size:15px;font-weight:700}
+.prio-body{padding:12px 14px;border-top:1px solid #E0E0E0;background:#FAFAFA}
+.comment-text{font-size:13px;color:#1A1A1A;line-height:1.7;margin-bottom:12px;font-style:italic;padding:10px 12px;background:#fff;border-radius:7px;border-left:3px solid #DDD}
+.reco-title{font-size:11px;font-weight:700;color:#CC1F1F;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.reco-item{font-size:12px;color:#1A1A1A;line-height:1.65;margin-bottom:8px;padding:8px 10px 8px 14px;background:#fff;border-radius:7px;border:1px solid #E0E0E0;border-left:3px solid #DDD}
+.reco-item:last-child{margin-bottom:0}
+.footer{text-align:center;padding:1.5rem 0 0;font-size:11px;color:#AAA;line-height:1.7}
+</style></head><body><div class="wrap">
+<div class="header"><h1>Great People Manager</h1><p>Auto-évaluation · Les 9 Pratiques · CADIH 2026</p></div>
+<div class="res-header"><div class="res-title">${name}${role?' — '+role:''} — ${level}</div><div class="res-sub">Score total : ${total}/45 · Vos 2 pratiques prioritaires ci-dessous</div></div>
+<div class="res-body">
+<div style="font-size:12px;color:#666;margin-bottom:0.75rem">Commentaires et recommandations personnalisés</div>
+${prioCardsHtml}
+</div>
+<div class="footer">Great People Manager · Inspiré du modèle Trust Index™ · Great Place To Work®<br>Adaptation africaine — Adama Gorou · A+ Coaching · CADIH 2026, Noom Hôtel, Abidjan</div>
+</div></body></html>`;
+}
+
+async function sendResultsEmail({name,role,email,total,level,prioCardsHtml}){
+  const statusEl=document.getElementById('email-status');
+  statusEl.textContent='Envoi de vos résultats par email...';
+  try{
+    const attachmentHtml=buildReportHtml({name,role,total,level,prioCardsHtml});
+    const resp=await fetch('/.netlify/functions/send-score',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,role,email,total,level,attachmentHtml})
+    });
+    if(!resp.ok)throw new Error('send failed');
+    statusEl.textContent='✓ Résultats envoyés à '+email;
+    statusEl.style.color='#1A7A2A';
+  }catch(e){
+    statusEl.textContent="L'envoi de l'email a échoué. Réessayez plus tard.";
+    statusEl.style.color='#CC1F1F';
+  }
+}
+
+drawWheel();renderList();updateTotal();
+</script>
+</body>
+</html>
